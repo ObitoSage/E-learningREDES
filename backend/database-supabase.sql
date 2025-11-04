@@ -49,6 +49,7 @@ CREATE TABLE videos (
     description TEXT,
     file_path VARCHAR(500) NOT NULL,
     s3_key VARCHAR(500),
+    s3_url VARCHAR(500),
     duration INTEGER,
     file_size BIGINT,
     order_index INTEGER NOT NULL,
@@ -78,6 +79,18 @@ CREATE TABLE video_progress (
     UNIQUE(student_id, video_id)
 );
 
+-- Alias table for backward compatibility
+CREATE TABLE progress (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    video_id UUID NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+    completed BOOLEAN DEFAULT false,
+    last_position INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id, video_id)
+);
+
 -- Activity logs
 CREATE TABLE activity_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -96,8 +109,10 @@ CREATE INDEX idx_modules_course ON modules(course_id);
 CREATE INDEX idx_videos_module ON videos(module_id);
 CREATE INDEX idx_enrollments_student ON enrollments(student_id);
 CREATE INDEX idx_enrollments_course ON enrollments(course_id);
-CREATE INDEX idx_progress_student ON video_progress(student_id);
-CREATE INDEX idx_progress_video ON video_progress(video_id);
+CREATE INDEX idx_video_progress_student ON video_progress(student_id);
+CREATE INDEX idx_video_progress_video ON video_progress(video_id);
+CREATE INDEX idx_progress_student ON progress(student_id);
+CREATE INDEX idx_progress_video ON progress(video_id);
 CREATE INDEX idx_activity_user ON activity_logs(user_id);
 CREATE INDEX idx_activity_created ON activity_logs(created_at);
 
