@@ -40,5 +40,3 @@ Ver ackend/README.md para documentación detallada de la API y configuración d
 - Storage: AWS S3 (híbrido) + Local File Server
 - Auth: JWT
 
----
-Desarrollado con ❤️ - Air Learning 2024
